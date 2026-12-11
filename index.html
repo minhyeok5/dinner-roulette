@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>오늘 저녁 뭐 먹지?</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: #fff7ed;
+    padding: 30px 12px;
+}
+
+h1 {
+    color: #ea580c;
+}
+
+canvas {
+    width: 100%;
+    max-width: 360px;
+}
+
+button {
+    background: #f97316;
+    color: white;
+    border: none;
+    padding: 15px 30px;
+    font-size: 20px;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.5;
+}
+
+#result {
+    font-size: 25px;
+    font-weight: bold;
+    margin-top: 25px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🍽️ 오늘 저녁 뭐 먹지?</h1>
+<p>룰렛을 돌려 저녁 메뉴를 결정하세요!</p>
+
+<div style="font-size:30px">▼</div>
+
+<canvas id="wheel" width="400" height="400"></canvas>
+
+<br><br>
+
+<button id="spin" onclick="spin()">
+🎡 룰렛 돌리기
+</button>
+
+<div id="result" aria-live="polite">
+오늘의 저녁 메뉴는?
+</div>
+
+<script>
+
+const menus = [
+"치킨",
+"피자",
+"마라탕",
+"탕수육",
+"햄버거",
+"샌드위치"
+];
+
+const colors = [
+"#ffcc80",
+"#ff8a80",
+"#80deea",
+"#ce93d8",
+"#a5d6a7",
+"#f48fb1"
+];
+
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+
+const slice = Math.PI * 2 / menus.length;
+
+let angle = 0;
+let spinning = false;
+
+function drawWheel() {
+
+ctx.clearRect(0, 0, 400, 400);
+
+menus.forEach((menu, i) => {
+
+let start = angle + i * slice - Math.PI / 2 - slice / 2;
+
+ctx.beginPath();
+ctx.moveTo(200, 200);
+ctx.arc(200, 200, 190, start, start + slice);
+ctx.closePath();
+
+ctx.fillStyle = colors[i];
+ctx.fill();
+
+ctx.save();
+
+ctx.translate(200, 200);
+ctx.rotate(start + slice / 2);
+
+ctx.fillStyle = "#222";
+ctx.font = "bold 18px Arial";
+ctx.textAlign = "center";
+
+ctx.fillText(menu, 120, 6);
+
+ctx.restore();
+
+});
+
+}
+
+drawWheel();
+
+function spin() {
+
+if (spinning) return;
+
+spinning = true;
+
+document.getElementById("spin").disabled = true;
+document.getElementById("result").innerText = "룰렛 회전 중...";
+
+const selected = Math.floor(Math.random() * menus.length);
+
+const fullTurn = Math.PI * 2;
+
+const current = ((angle % fullTurn) + fullTurn) % fullTurn;
+
+const target = (fullTurn - selected * slice) % fullTurn;
+
+const offset = (target - current + fullTurn) % fullTurn;
+
+const startAngle = angle;
+const endAngle = angle + fullTurn * 6 + offset;
+
+const duration = 4000;
+const startTime = performance.now();
+
+function animate(now) {
+
+let progress = Math.min((now - startTime) / duration, 1);
+
+let ease = 1 - Math.pow(1 - progress, 4);
+
+angle = startAngle + (endAngle - startAngle) * ease;
+
+drawWheel();
+
+if (progress < 1) {
+
+requestAnimationFrame(animate);
+
+} else {
+
+angle = ((angle % fullTurn) + fullTurn) % fullTurn;
+
+drawWheel();
+
+document.getElementById("result").innerText =
+"🎉 오늘 저녁은 " + menus[selected] + "!";
+
+spinning = false;
+
+document.getElementById("spin").disabled = false;
+
+}
+
+}
+
+requestAnimationFrame(animate);
+
+}
+
+</script>
+
+</body>
+</html>
