@@ -61,8 +61,12 @@ button:disabled {
 </button>
 
 <div id="result" aria-live="polite">
-오늘의 저녁 메뉴는?
+    오늘의 저녁 메뉴는?
 </div>
+
+<button id="mapButton" type="button" style="display:none;">
+    📍 광주 맛집 찾기
+</button>
 
 <script>
 
@@ -174,6 +178,29 @@ drawWheel();
 
 document.getElementById("result").innerText =
 "🎉 오늘 저녁은 " + menus[selected] + "!";
+
+// 당첨된 음식
+const selectedFood = menus[selected];
+
+// 광주 맛집 찾기 버튼
+const mapButton = document.getElementById("mapButton");
+
+mapButton.textContent =
+    "📍 광주 " + selectedFood + " 맛집 찾기";
+
+mapButton.style.display = "block";
+
+// 네이버 지도 연결
+mapButton.onclick = function() {
+
+    const keyword = "광주광역시 " + selectedFood + " 맛집";
+
+    const url =
+        "https://map.naver.com/p/search/" +
+        encodeURIComponent(keyword);
+
+    window.open(url, "_blank", "noopener,noreferrer");
+};
 
 spinning = false;
 
